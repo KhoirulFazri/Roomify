@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit Ruangan' if ruangan else 'Tambah Ruangan' }} - Sistem Peminjaman Ruang Rapat{% endblock %}
+{% block content %}
+<h3>{{ 'Edit Ruangan: ' + ruangan.nama if ruangan else 'Tambah Ruangan Baru' }}</h3>
+<form method="post" class="bg-white p-4 rounded shadow-sm">
+    <div class="mb-3">
+        <label class="form-label">Nama Ruangan</label>
+        <input type="text" name="nama" class="form-control"
+               value="{{ form.get('nama', '') }}" required
+               placeholder="Contoh: Ruang Dahlia">
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Lokasi</label>
+        <input type="text" name="lokasi" class="form-control"
+               value="{{ form.get('lokasi', '') }}"
+               placeholder="Contoh: Gedung A, Lantai 2">
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Kapasitas (orang)</label>
+        <input type="number" name="kapasitas" class="form-control" min="1"
+               value="{{ form.get('kapasitas', '') }}" required
+               placeholder="Contoh: 12">
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Fasilitas</label>
+        <input type="text" name="fasilitas" class="form-control"
+               value="{{ form.get('fasilitas', '') }}"
+               placeholder="Contoh: AC, Whiteboard, Proyektor, Video Conference">
+        <div class="form-text">Pisahkan dengan koma jika lebih dari satu.</div>
+    </div>
+    <button type="submit" class="btn btn-primary">{{ 'Perbarui Ruangan' if ruangan else 'Simpan Ruangan' }}</button>
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">Batal</a>
+</form>
+{% endblock %}
