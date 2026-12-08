@@ -11,8 +11,8 @@ load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 
 
 def _get_database_uri():
-    """Bangun URI koneksi PostgreSQL dari DATABASE_URL atau variabel DB_*."""
-    database_url = os.environ.get("DATABASE_URL")
+    """Bangun URI koneksi PostgreSQL dari DATABASE_URL, POSTGRES_URL, atau variabel DB_*."""
+    database_url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
     if database_url:
         if database_url.startswith("postgres://"):
             database_url = database_url.replace("postgres://", "postgresql+psycopg2://", 1)
@@ -28,18 +28,53 @@ def _get_database_uri():
     return f"postgresql+psycopg2://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}"
 
 
+def _is_database_configured():
+    """True jika konfigurasi database tersedia (selalu True di lokal, cek env var di Vercel)."""
+    if os.environ.get("VERCEL"):
+        return bool(
+            os.environ.get("DATABASE_URL")
+            or os.environ.get("POSTGRES_URL")
+            or os.environ.get("DB_HOST")
+        )
+    return True
+
+
 def create_app():
-    app = Flask(__name__)
+    app = Flask(__name__, static_folder="public", static_url_path="")
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or os.urandom(32).hex()
     app.config["SQLALCHEMY_DATABASE_URI"] = _get_database_uri()
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True}
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+        "pool_pre_ping": True,
+        "pool_recycle": 300,
+    }
 
     db.init_app(app)
 
-    with app.app_context():
-        db.create_all()
-        _seed_ruangan_jika_kosong()
+    db_initialized = False
+
+    @app.before_request
+    def _ensure_db_ready():
+        nonlocal db_initialized
+        if request.endpoint in ("static", "health"):
+            return None
+        if not _is_database_configured():
+            return (
+                "<h3>Database PostgreSQL belum dikonfigurasi di Vercel</h3>"
+                "<p>Silakan hubungkan database PostgreSQL (misalnya <strong>Neon Postgres</strong> "
+                "melalui Vercel Marketplace) atau tambahkan environment variable "
+                "<code>DATABASE_URL</code> di pengaturan proyek Vercel, lalu redeploy.</p>",
+                503,
+            )
+        if not db_initialized:
+            db.create_all()
+            _seed_ruangan_jika_kosong()
+            db_initialized = True
+        return None
+
+    @app.route("/health")
+    def health():
+        return {"status": "ok", "database_configured": _is_database_configured()}
 
     _register_routes(app)
     return app

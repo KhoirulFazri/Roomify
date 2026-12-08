@@ -28,6 +28,7 @@ ruang-rapat/
 ├── app.py                  # Entry point Flask, konfigurasi PostgreSQL, & route
 ├── models.py               # Model database SQLAlchemy (Ruangan, Booking)
 ├── requirements.txt        # Dependensi Python (Flask, SQLAlchemy, psycopg2, dotenv)
+├── .python-version         # Versi Python untuk deployment Vercel (3.12)
 ├── .env.example            # Contoh konfigurasi environment PostgreSQL
 ├── .gitignore              # Aturan file sensitif & sementara yang diabaikan Git
 ├── templates/
@@ -36,8 +37,8 @@ ruang-rapat/
 │   ├── booking_form.html   # Form tambah & edit booking
 │   ├── ruangan_form.html   # Form tambah & edit ruangan
 │   └── ruangan_detail.html # Detail ruangan & riwayat jadwal
-└── static/
-    └── style.css           # Kustomisasi gaya CSS
+└── public/
+    └── style.css           # Kustomisasi gaya CSS (disajikan via CDN di Vercel)
 ```
 
 ## Skema Database (PostgreSQL)
@@ -139,4 +140,14 @@ Implementasi terdapat pada fungsi `cek_bentrok()` di `app.py`. Fungsi ini memeri
    > Saat pertama kali dijalankan, aplikasi akan otomatis membuat tabel (`ruangan` dan `booking`) di PostgreSQL serta mengisi 3 data ruangan awal jika tabel masih kosong.
 
 6. Buka `http://127.0.0.1:5000` pada browser Anda.
+
+## Deploy ke Vercel
+
+Aplikasi ini sudah dikonfigurasi agar siap dijalankan di **Vercel** (Python 3.12 + Fluid Compute):
+
+1. Hubungkan repositori GitHub ini ke proyek Vercel.
+2. Tambahkan database PostgreSQL cloud — disarankan **Neon Postgres** melalui **Vercel Marketplace** (`Storage` → `Create Database` → `Neon`), yang otomatis menambahkan environment variable `DATABASE_URL` / `POSTGRES_URL`.
+3. Tambahkan environment variable `SECRET_KEY` (string acak) di **Project Settings → Environment Variables**.
+4. Setiap *push* ke branch `main` akan otomatis memicu deployment baru di Vercel.
+
 

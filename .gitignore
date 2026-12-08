@@ -50,7 +50,8 @@ logs/
 .coverage
 htmlcov/
 
-# 5. File Sistem Operasi & Pengaturan Lokal IDE
+# 5. File Sistem Operasi & Pengaturan Lokal IDE / Platform
+.vercel
 .DS_Store
 Thumbs.db
 Desktop.ini
